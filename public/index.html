@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>First Bites 👶🏻🎀</title>
+  <meta name="description" content="A private food journal for your baby's first year of solids." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body class="bg-page text-slate-800 min-h-screen flex flex-col">
+  <header class="max-w-6xl w-full mx-auto px-4 py-5">
+    <p class="text-xl font-bold text-brand">First Bites 👶🏻🎀</p>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 pb-12 flex-1 grid content-start lg:content-stretch gap-8 lg:gap-16 lg:grid-cols-2 lg:items-center">
+    <section>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-800 leading-tight">
+        Remember every meal, from first puree to finger food.
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-slate-600 max-w-lg">
+        Log what your baby ate, how much, and how it went. Search any food to see if it's been given before, and repeat the meals that worked.
+      </p>
+
+      <!-- Example entry, styled like the real journal -->
+      <div class="hidden lg:block mt-10 max-w-md" aria-hidden="true">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span class="font-semibold text-brand">Tuesday</span>
+            <span>• Lunch</span>
+            <span class="bg-brand-light text-brand px-2 py-0.5 rounded-full font-medium">Puree</span>
+            <span class="bg-slate-100 px-2 py-0.5 rounded-full">Finished (100%)</span>
+          </div>
+          <p class="font-semibold text-slate-800 mt-2">Salmon, Zucchini & Oat Porridge</p>
+          <p class="text-xs text-slate-600 mt-1">Components: Salmon, Zucchini, Oat, Salmon Oil</p>
+          <p class="text-xs mt-1 text-brand">Reaction: Safe</p>
+        </div>
+        <div class="bg-amber-100 border border-amber-300 rounded-2xl px-5 py-3 mt-3 ml-10 text-sm text-amber-900">
+          <span class="font-semibold">Salmon</span>, given 4 times
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl shadow-sm border border-brand-light p-6 sm:p-8 w-full max-w-md lg:justify-self-end">
+      <h2 id="formTitle" class="text-xl font-bold text-slate-800">Sign in</h2>
+      <p id="formIntro" class="text-sm text-slate-600 mt-1">Welcome back.</p>
+
+      <form id="accountForm" class="mt-5 space-y-4" method="post" novalidate>
+        <div>
+          <label for="username" class="block text-sm font-medium text-slate-700 mb-1">Username or email</label>
+          <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254" class="block w-full h-11 border border-slate-300 rounded-lg px-3 text-base" />
+        </div>
+        <div>
+          <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required class="block w-full h-11 border border-slate-300 rounded-lg px-3 text-base" />
+          <p id="passwordHint" class="hidden text-xs text-slate-500 mt-1">At least 8 characters. It can't be reset by email, so save it somewhere safe.</p>
+        </div>
+        <div id="confirmField" class="hidden">
+          <label for="confirm" class="block text-sm font-medium text-slate-700 mb-1">Repeat password</label>
+          <input type="password" id="confirm" autocomplete="new-password" class="block w-full h-11 border border-slate-300 rounded-lg px-3 text-base" />
+        </div>
+        <p id="formError" role="alert" class="hidden text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+        <button type="submit" id="submitBtn" class="w-full h-11 bg-brand hover:bg-brand-dark disabled:opacity-60 text-white font-semibold rounded-xl">Sign in</button>
+      </form>
+
+      <p class="mt-5 text-sm text-slate-600 text-center">
+        <span id="switchText">New here?</span>
+        <a id="switchLink" href="#register" class="font-semibold text-brand hover:underline">Create an account</a>
+      </p>
+      <noscript><p class="mt-4 text-sm text-rose-700">Please turn on JavaScript to sign in.</p></noscript>
+    </section>
+  </main>
+
+  <script src="/password.js"></script>
+  <script src="/account.js"></script>
+</body>
+</html>

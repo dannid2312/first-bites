@@ -1,0 +1,13 @@
+{
+  "name": "first-bites",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "css": "tailwindcss -i styles/app.css -o public/app.css --minify",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19",
+    "wrangler": "^4.177.0"
+  }
+}

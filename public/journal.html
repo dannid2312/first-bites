@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>First Bites 👶🏻🎀</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/app.css" />
+  <style>
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+      height: 2.5rem;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+    }
+  </style>
+</head>
+<body class="bg-page text-slate-800 min-h-screen">
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <div class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- Header & Baby Profile -->
+    <header class="bg-white rounded-2xl shadow-sm border border-brand-light p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-brand">First Bites 👶🏻🎀</h1>
+        <p id="ageSummary" class="text-sm text-slate-600 mt-1">Loading baby profile...</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="toggleProfileModal()" class="px-3 h-10 text-sm font-medium rounded-lg bg-brand-light text-brand hover:bg-page">
+          Edit Profile
+        </button>
+        <a href="/api/export" class="inline-flex items-center px-3 h-10 text-sm font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Backup JSON
+        </a>
+        <button type="button" onclick="document.getElementById('importFile').click()" class="px-3 h-10 text-sm font-medium rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Import Backup
+        </button>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden" aria-label="Backup file to import" />
+        <button type="button" id="signOutBtn" onclick="signOut()" class="px-3 h-10 text-sm font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">
+          Sign Out
+        </button>
+      </div>
+    </header>
+
+    <!-- Age & Texture Guide -->
+    <section id="guideCard" class="bg-brand text-white rounded-2xl p-5 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+        <div>
+          <span class="text-xs uppercase tracking-wider bg-brand-dark px-2.5 py-1 rounded-full">Feeding Stage</span>
+          <h2 id="phaseTitle" class="text-lg font-semibold mt-2">Solid Food Stage</h2>
+        </div>
+        <p id="phaseTarget" class="text-sm text-white"></p>
+      </div>
+    </section>
+
+    <!-- Input the Meal Form -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <h2 class="text-lg font-semibold text-slate-800 mb-4">Input the Meal</h2>
+      <form id="mealForm" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+          <div class="min-w-0">
+            <label for="mealDate" class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+            <input type="date" id="mealDate" required class="block w-full min-w-0 max-w-full h-10 border border-slate-300 bg-white rounded-lg px-3 text-sm leading-normal" />
+          </div>
+          <div class="min-w-0">
+            <label for="mealTime" class="block text-xs font-medium text-slate-600 mb-1">Meal Slot</label>
+            <select id="mealTime" class="block w-full min-w-0 max-w-full h-10 border border-slate-300 bg-white rounded-lg px-3 text-sm leading-normal">
+              <option>Breakfast</option>
+              <option>Morning Snack</option>
+              <option>Lunch</option>
+              <option>Afternoon Snack</option>
+              <option>Dinner</option>
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for="texture" class="block text-xs font-medium text-slate-600 mb-1">Texture</label>
+            <select id="texture" class="block w-full min-w-0 max-w-full h-10 border border-slate-300 bg-white rounded-lg px-3 text-sm leading-normal">
+              <option value="Puree">Puree</option>
+              <option value="Mince">Mince</option>
+              <option value="Finger Food">Finger Food</option>
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for="portion" class="block text-xs font-medium text-slate-600 mb-1">Portion Eaten</label>
+            <select id="portion" class="block w-full min-w-0 max-w-full h-10 border border-slate-300 bg-white rounded-lg px-3 text-sm leading-normal">
+              <option>Finished (100%)</option>
+              <option>Most of It (75%)</option>
+              <option>Half (50%)</option>
+              <option>A Little (<25%)</option>
+              <option>Refused (0%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="menuName" class="block text-xs font-medium text-slate-600 mb-1">Menu Name</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="menuName" required placeholder="e.g., Salmon, Zucchini & White Rice with Salmon Oil" class="flex-1 min-w-0 h-10 border border-slate-300 bg-white rounded-lg px-3 text-sm" />
+            <button
+              type="button"
+              onclick="saveFormMenuToFutureIdeas()"
+              class="px-4 h-10 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold rounded-lg shrink-0"
+            >
+              + Save to Future Ideas
+            </button>
+          </div>
+        </div>
+
+        <!-- Categorized Ingredient & Seasoning Checkboxes -->
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/60 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">Meal Components</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="newCompGroup" class="border border-slate-300 bg-white rounded-lg px-2.5 h-9 text-xs">
+                <option value="Protein">Protein</option>
+                <option value="Vege">Vege</option>
+                <option value="Fruit">Fruit</option>
+                <option value="Carbo">Carbo</option>
+                <option value="Dairy">Dairy</option>
+                <option value="Seasoning">Seasoning</option>
+              </select>
+              <input
+                type="text"
+                id="newCompName"
+                placeholder="New component (e.g., Sweet Potato)"
+                class="border border-slate-300 bg-white rounded-lg px-2.5 h-9 text-xs w-48"
+              />
+              <button
+                type="button"
+                onclick="addCustomComponent()"
+                class="px-3 h-9 bg-brand hover:bg-brand-dark text-white text-xs font-semibold rounded-lg"
+              >
+                + Add Component
+              </button>
+            </div>
+          </div>
+          <div id="componentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+          <div class="min-w-0">
+            <label for="reaction" class="block text-xs font-medium text-slate-600 mb-1">Reaction / Digestion</label>
+            <select id="reaction" class="block w-full min-w-0 max-w-full h-10 border border-slate-300 bg-white rounded-lg px-3 text-sm leading-normal">
+              <option>Safe</option>
+              <option>Mild Rash</option>
+              <option>Constipation</option>
+              <option>Diarrhea / Gas</option>
+              <option>Vomiting</option>
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for="mealNotes" class="block text-xs font-medium text-slate-600 mb-1">Notes</label>
+            <input type="text" id="mealNotes" placeholder="Optional: enjoyed self-feeding, messy hands..." class="block w-full min-w-0 max-w-full h-10 border border-slate-300 bg-white rounded-lg px-3 text-sm" />
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 h-10 bg-brand hover:bg-brand-dark text-white text-sm font-semibold rounded-xl">
+            Save Meal
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Logs, Future Menus & Component Search -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <section class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold text-slate-800">Meal History</h2>
+          <span id="logsPageInfo" class="text-xs text-slate-500"></span>
+        </div>
+        <div id="logsContainer" class="space-y-3"></div>
+        <div id="logsPagination" class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+          <button type="button" id="prevLogsBtn" onclick="changeLogsPage(-1)" class="px-3 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-medium">
+            ← Previous 5
+          </button>
+          <span id="logsPageBadge" class="text-slate-600 font-medium">Page 1 of 1</span>
+          <button type="button" id="nextLogsBtn" onclick="changeLogsPage(1)" class="px-3 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-medium">
+            Next 5 →
+          </button>
+        </div>
+      </section>
+
+      <div class="space-y-6">
+        <!-- Future Menu Ideas -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <h2 class="text-lg font-semibold text-slate-800">Future Menu Ideas</h2>
+          <form id="futureMenuForm" class="flex gap-2">
+            <input type="text" id="newFutureMenuInput" required placeholder="Add future menu idea..." class="flex-1 min-w-0 h-9 border border-slate-300 rounded-lg px-3 text-xs" />
+            <button type="submit" class="px-3 h-9 bg-brand hover:bg-brand-dark text-white text-xs font-semibold rounded-lg">
+              Add
+            </button>
+          </form>
+          <div id="futureMenusContainer" class="space-y-2 pt-1"></div>
+        </section>
+
+        <!-- Component Search -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-800">Component Search</h2>
+            <label for="compSearch" class="block text-xs text-slate-500 mt-1">Check if a food has been given before, and how many times.</label>
+          </div>
+          <input type="search" id="compSearch" autocomplete="off" placeholder="e.g., Shrimp" class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm" />
+          <div id="compSearchResults" aria-live="polite" class="space-y-2 max-h-96 overflow-y-auto"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Meal Modal -->
+  <div id="editMealModal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-4 my-8">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-800">Edit Meal Log</h3>
+        <button type="button" onclick="closeEditMealModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
+      </div>
+      <form id="editMealForm" class="space-y-4">
+        <input type="hidden" id="editLogId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+            <input type="date" id="editMealDate" required class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Meal Slot</label>
+            <select id="editMealTime" class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm">
+              <option>Breakfast</option>
+              <option>Morning Snack</option>
+              <option>Lunch</option>
+              <option>Afternoon Snack</option>
+              <option>Dinner</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Texture</label>
+            <select id="editTexture" class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm">
+              <option value="Puree">Puree</option>
+              <option value="Mince">Mince</option>
+              <option value="Finger Food">Finger Food</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Portion Eaten</label>
+            <select id="editPortion" class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm">
+              <option>Finished (100%)</option>
+              <option>Most of It (75%)</option>
+              <option>Half (50%)</option>
+              <option>A Little (<25%)</option>
+              <option>Refused (0%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Menu Name</label>
+          <input type="text" id="editMenuName" required class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm" />
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60 space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">Meal Components</p>
+          <div id="editComponentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Reaction / Digestion</label>
+            <select id="editReaction" class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm">
+              <option>Safe</option>
+              <option>Mild Rash</option>
+              <option>Constipation</option>
+              <option>Diarrhea / Gas</option>
+              <option>Vomiting</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Notes</label>
+            <input type="text" id="editMealNotes" class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditMealModal()" class="px-4 h-10 text-sm rounded-lg bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 h-10 text-sm rounded-lg bg-brand text-white font-semibold">Update Meal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="hidden fixed inset-0 bg-black/40 flex justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 m-auto">
+      <h3 class="text-lg font-bold text-slate-800">Baby Profile</h3>
+      <form id="profileForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Baby Name</label>
+          <input type="text" id="profName" required class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Birth Date</label>
+          <input type="date" id="profBirth" required class="block w-full min-w-0 max-w-full h-10 border border-slate-300 bg-white rounded-lg px-3 text-sm leading-normal" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Weight (kg)</label>
+          <input type="number" step="0.1" id="profWeight" class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="toggleProfileModal()" class="px-4 h-10 text-sm rounded-lg bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 h-10 text-sm rounded-lg bg-brand text-white font-semibold">Save</button>
+        </div>
+      </form>
+
+      <form id="passwordForm" class="space-y-3 border-t border-slate-200 pt-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Change Password</h3>
+          <p class="text-xs text-slate-500 mt-1">Signed in as <span id="accountName" class="font-semibold"></span></p>
+        </div>
+        <input type="text" id="passwordUsername" autocomplete="username" class="hidden" tabindex="-1" aria-hidden="true" readonly />
+        <div>
+          <label for="currentPassword" class="block text-xs font-medium text-slate-600 mb-1">Current Password</label>
+          <input type="password" id="currentPassword" autocomplete="current-password" required class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm" />
+        </div>
+        <div>
+          <label for="newPassword" class="block text-xs font-medium text-slate-600 mb-1">New Password (at least 8 characters)</label>
+          <input type="password" id="newPassword" autocomplete="new-password" required class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm" />
+        </div>
+        <div>
+          <label for="repeatPassword" class="block text-xs font-medium text-slate-600 mb-1">Repeat New Password</label>
+          <input type="password" id="repeatPassword" autocomplete="new-password" required class="block w-full h-10 border border-slate-300 rounded-lg px-3 text-sm" />
+        </div>
+        <div class="flex justify-end pt-2">
+          <button type="submit" id="passwordBtn" class="px-4 h-10 text-sm rounded-lg bg-brand disabled:opacity-60 text-white font-semibold">Change Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/password.js"></script>
+  <script>
+    const LOGS_PER_PAGE = 5;
+    let allMealLogs = [];
+    let mealLogsLoaded = false;
+    let allFutureMenus = [];
+    let currentLogsPage = 1;
+
+    const MEAL_SLOT_RANK = {
+      "breakfast": 1,
+      "morning snack": 2,
+      "lunch": 3,
+      "afternoon snack": 4,
+      "dinner": 5
+    };
+
+    // Escape saved text before it goes into innerHTML or an attribute.
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+      ));
+    }
+
+    // Local calendar date; toISOString() would give the UTC date instead.
+    function localToday() {
+      const d = new Date();
+      return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+    }
+
+    // fetch() that returns to the homepage when the session has ended.
+    async function api(path, options) {
+      const res = await fetch(path, options);
+      if (res.status === 401) {
+        window.location.replace("/");
+        return new Promise(() => {});
+      }
+      return res;
+    }
+
+    function getMealSlotRank(slot) {
+      return MEAL_SLOT_RANK[(slot || "").trim().toLowerCase()] || 0;
+    }
+
+    function sortMealLogsDesc(logsList) {
+      return [...(logsList || [])].sort((a, b) => {
+        const dateA = a.meal_date || "";
+        const dateB = b.meal_date || "";
+        if (dateB !== dateA) return dateB.localeCompare(dateA);
+
+        const rankDiff = getMealSlotRank(b.meal_time) - getMealSlotRank(a.meal_time);
+        if (rankDiff !== 0) return rankDiff;
+
+        return (b.id || 0) - (a.id || 0);
+      });
+    }
+
+    function showNotification(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const isSuccess = type === "success";
+      toast.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all duration-200 ${
+        isSuccess
+          ? "bg-brand text-white border-brand-dark"
+          : "bg-rose-700 text-white border-rose-600"
+      }`;
+      toast.innerHTML = `
+        <span>${isSuccess ? "✓ " : "⚠ "}${esc(message)}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white text-xs font-bold">✕</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 3500);
+    }
+
+    const BASE_COMPONENT_GROUPS = [
+      {
+        group: "Protein",
+        items: ["Chicken", "Beef", "Chicken Liver", "Egg Yolk", "Sardines", "Tuna", "Salmon"]
+      },
+      {
+        group: "Vege",
+        items: ["Broccoli", "Carrot", "Zucchini", "Corn", "Cucumber", "Tomato", "Avocado"]
+      },
+      {
+        group: "Fruit",
+        items: ["Apple", "Pear", "Banana", "Mango", "Coconut Milk"]
+      },
+      {
+        group: "Carbo",
+        items: ["White Rice", "Oat", "Couscous"]
+      },
+      {
+        group: "Dairy",
+        items: ["Plain Yoghurt", "Cheese", "Ricotta", "Cow's Milk", "Butter"]
+      },
+      {
+        group: "Seasoning",
+        items: ["Canola Oil", "Salmon Oil"]
+      }
+    ];
+
+    let customComponentRows = [];
+
+    const CANONICAL_MAP = {
+      "cows milk": "Cow's Milk",
+      "cow's milk": "Cow's Milk",
+      "canola oil": "Canola Oil",
+      "salmon oil": "Salmon Oil"
+    };
+
+    function formatComponentName(str) {
+      const raw = (str || "").trim();
+      if (!raw) return "";
+      const lower = raw.toLowerCase();
+      if (CANONICAL_MAP[lower]) return CANONICAL_MAP[lower];
+      return raw.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase()).replace("'S ", "'s ");
+    }
+
+    function toTitleCase(str) {
+      return (str || "").replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+    }
+
+    function getMergedComponentGroups() {
+      const merged = BASE_COMPONENT_GROUPS.map(g => ({
+        group: g.group,
+        items: [...g.items]
+      }));
+      const groupMap = new Map(merged.map(g => [g.group, g]));
+
+      customComponentRows.forEach(row => {
+        const grpName = toTitleCase(row.group_name || "");
+        const compName = formatComponentName(row.component_name || "");
+        if (!grpName || !compName) return;
+        if (!groupMap.has(grpName)) {
+          const newGrp = { group: grpName, items: [] };
+          merged.push(newGrp);
+          groupMap.set(grpName, newGrp);
+        }
+        const targetItems = groupMap.get(grpName).items;
+        if (!targetItems.some(x => x.toLowerCase() === compName.toLowerCase())) {
+          targetItems.push(compName);
+        }
+      });
+
+      return merged;
+    }
+
+    function renderComponentCheckboxes(preserveChecked = true) {
+      const previouslyChecked = preserveChecked ? new Set(getSelectedComponents()) : new Set();
+      const grid = document.getElementById("componentsGrid");
+      const groups = getMergedComponentGroups();
+
+      grid.innerHTML = groups.map(g => `
+        <div class="bg-white border border-slate-200 rounded-lg p-3 space-y-1.5">
+          <p class="font-semibold text-slate-700">${esc(g.group)}</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${g.items.map(item => {
+              const checkedAttr = previouslyChecked.has(item) ? "checked" : "";
+              return `
+                <label class="inline-flex items-center gap-1 bg-slate-100 hover:bg-brand-light px-2 py-1 rounded cursor-pointer">
+                  <input type="checkbox" name="components" value="${esc(item)}" class="rounded accent-brand" ${checkedAttr} />
+                  <span>${esc(item)}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      const editGrid = document.getElementById("editComponentsGrid");
+      if (editGrid) {
+        editGrid.innerHTML = groups.map(g => `
+          <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1.5">
+            <p class="font-semibold text-slate-700">${esc(g.group)}</p>
+            <div class="flex flex-wrap gap-1">
+              ${g.items.map(item => `
+                <label class="inline-flex items-center gap-1 bg-slate-100 hover:bg-brand-light px-2 py-0.5 rounded cursor-pointer">
+                  <input type="checkbox" name="editComponents" value="${esc(item)}" class="rounded accent-brand" />
+                  <span>${esc(item)}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function loadCustomComponents() {
+      try {
+        const res = await api("/api/components");
+        if (res.ok) {
+          customComponentRows = await res.json();
+        }
+      } catch (_) {}
+      renderComponentCheckboxes(true);
+      renderComponentSearch();
+    }
+
+    async function addCustomComponent() {
+      const groupInput = document.getElementById("newCompGroup");
+      const nameInput = document.getElementById("newCompName");
+      const group_name = groupInput.value;
+      const component_name = formatComponentName(nameInput.value);
+
+      if (!component_name) {
+        showNotification("Please enter a component name.", "error");
+        nameInput.focus();
+        return;
+      }
+
+      const res = await api("/api/components", {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({ group_name, component_name })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return showNotification(data.error || "Failed to add component.", "error");
+      }
+
+      nameInput.value = "";
+      await loadCustomComponents();
+      const cb = Array.from(document.querySelectorAll('input[name="components"]')).find(
+        el => el.value.toLowerCase() === component_name.toLowerCase()
+      );
+      if (cb) cb.checked = true;
+      showNotification(data.message || `Component "${component_name}" added under ${group_name}.`, "success");
+    }
+
+    async function saveFormMenuToFutureIdeas() {
+      const menuInput = document.getElementById("menuName");
+      const title = menuInput.value.trim();
+      if (!title) {
+        showNotification("Please enter a menu name first.", "error");
+        menuInput.focus();
+        return;
+      }
+      const res = await api("/api/future-menus", {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({
+          menu_title: title,
+          texture: document.getElementById("texture").value,
+          components: getSelectedComponents()
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return showNotification(data.error || "Failed to add future menu.", "error");
+      await loadFutureMenus();
+      showNotification(data.message || `Future menu "${title}" added.`, "success");
+    }
+
+    function setSelectedComponents(selectedList) {
+      const set = new Set((selectedList || []).map(formatComponentName));
+      document.querySelectorAll('input[name="components"]').forEach(cb => {
+        cb.checked = set.has(cb.value);
+      });
+    }
+
+    function getSelectedComponents() {
+      return Array.from(document.querySelectorAll('input[name="components"]:checked')).map(el => el.value);
+    }
+
+    function setEditSelectedComponents(selectedList) {
+      const set = new Set((selectedList || []).map(formatComponentName));
+      document.querySelectorAll('input[name="editComponents"]').forEach(cb => {
+        cb.checked = set.has(cb.value);
+      });
+    }
+
+    function getEditSelectedComponents() {
+      return Array.from(document.querySelectorAll('input[name="editComponents"]:checked')).map(el => el.value);
+    }
+
+    document.getElementById("mealDate").value = localToday();
+
+    function getHeaders() {
+      return { "Content-Type": "application/json" };
+    }
+
+    function toggleProfileModal() {
+      document.getElementById("profileModal").classList.toggle("hidden");
+    }
+
+    function openEditMealModal(logId) {
+      const item = allMealLogs.find(x => x.id === logId);
+      if (!item) return;
+      renderComponentCheckboxes(true);
+      document.getElementById("editLogId").value = item.id;
+      document.getElementById("editMealDate").value = item.meal_date;
+      document.getElementById("editMealTime").value = item.meal_time;
+      document.getElementById("editTexture").value = toTitleCase(item.texture || "Puree");
+      document.getElementById("editPortion").value = item.portion;
+      document.getElementById("editMenuName").value = item.menu_name;
+      document.getElementById("editReaction").value = item.reaction || "Safe";
+      document.getElementById("editMealNotes").value = item.notes || "";
+      setEditSelectedComponents(item.components || []);
+      document.getElementById("editMealModal").classList.remove("hidden");
+    }
+
+    function closeEditMealModal() {
+      document.getElementById("editMealModal").classList.add("hidden");
+    }
+
+    document.getElementById("editMealForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const logId = document.getElementById("editLogId").value;
+      const menuName = document.getElementById("editMenuName").value.trim();
+      const res = await api(`/api/logs/${logId}`, {
+        method: "PUT",
+        headers: getHeaders(),
+        body: JSON.stringify({
+          meal_date: document.getElementById("editMealDate").value,
+          meal_time: document.getElementById("editMealTime").value,
+          menu_name: menuName,
+          texture: document.getElementById("editTexture").value,
+          portion: document.getElementById("editPortion").value,
+          components: getEditSelectedComponents(),
+          reaction: document.getElementById("editReaction").value,
+          notes: document.getElementById("editMealNotes").value
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return showNotification(data.error || "Failed to update meal.", "error");
+      closeEditMealModal();
+      await loadLogs();
+      showNotification(data.message || `Meal "${menuName}" updated.`, "success");
+    });
+
+    function calcMonths(birthStr) {
+      const b = new Date(birthStr);
+      const now = new Date();
+      let months = (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth());
+      if (now.getDate() < b.getDate()) months--;
+      return Math.max(0, months);
+    }
+
+    function updateGuideBanner(months) {
+      const title = document.getElementById("phaseTitle");
+      const target = document.getElementById("phaseTarget");
+      if (months < 6) {
+        title.textContent = `Age ${months} Months (Pre-Solids)`;
+        target.textContent = "Exclusive breast milk or formula until around 6 months.";
+      } else if (months <= 8) {
+        title.textContent = `Age ${months} Months (6–8 Months)`;
+        target.textContent = "Start with Puree and progress to Mince; 2–3 meals + 1–2 snacks daily.";
+      } else if (months <= 11) {
+        title.textContent = `Age ${months} Months (9–11 Months)`;
+        target.textContent = "Focus on Mince and Finger Food; 3–4 meals + 1–2 snacks daily.";
+      } else {
+        title.textContent = `Age ${months} Months (12–23 Months)`;
+        target.textContent = "Mostly Finger Food and family meals; 3–4 meals + 1–2 snacks daily.";
+      }
+    }
+
+    async function loadProfile() {
+      const res = await api("/api/profile");
+      const p = await res.json();
+      document.getElementById("profName").value = p.name;
+      document.getElementById("profBirth").value = p.birth_date;
+      document.getElementById("profWeight").value = p.weight_kg ?? "";
+      if (!p.birth_date) {
+        document.getElementById("ageSummary").textContent = "Add your baby's birth date in Edit Profile, or import a backup.";
+        document.getElementById("phaseTitle").textContent = "Add a birth date to see the feeding stage";
+        document.getElementById("phaseTarget").textContent = "";
+        return;
+      }
+      const months = calcMonths(p.birth_date);
+      const weight = p.weight_kg ? ` • ${p.weight_kg} kg` : "";
+      document.getElementById("ageSummary").textContent = `${p.name} • ${months} months${weight}`;
+      updateGuideBanner(months);
+    }
+
+    function repeatMeal(logId) {
+      const item = allMealLogs.find(x => x.id === logId);
+      if (!item) return;
+      const title = item.menu_name;
+      document.getElementById("mealDate").value = localToday();
+      document.getElementById("menuName").value = title;
+      document.getElementById("texture").value = toTitleCase(item.texture || "Puree");
+      setSelectedComponents(item.components || []);
+      document.getElementById("menuName").scrollIntoView({ behavior: "smooth", block: "center" });
+      showNotification(`Loaded "${title}" into form to repeat.`, "success");
+    }
+
+    function renderLogsPage() {
+      const box = document.getElementById("logsContainer");
+      const info = document.getElementById("logsPageInfo");
+      const badge = document.getElementById("logsPageBadge");
+      const prevBtn = document.getElementById("prevLogsBtn");
+      const nextBtn = document.getElementById("nextLogsBtn");
+      const pagination = document.getElementById("logsPagination");
+
+      if (!allMealLogs.length) {
+        box.innerHTML = `<p class="text-sm text-slate-400">No meal logs yet.</p>`;
+        info.textContent = "";
+        pagination.classList.add("hidden");
+        return;
+      }
+
+      pagination.classList.remove("hidden");
+      const totalPages = Math.max(1, Math.ceil(allMealLogs.length / LOGS_PER_PAGE));
+      if (currentLogsPage > totalPages) currentLogsPage = totalPages;
+      if (currentLogsPage < 1) currentLogsPage = 1;
+
+      const startIdx = (currentLogsPage - 1) * LOGS_PER_PAGE;
+      const pageItems = allMealLogs.slice(startIdx, startIdx + LOGS_PER_PAGE);
+
+      info.textContent = `Showing ${startIdx + 1}–${startIdx + pageItems.length} of ${allMealLogs.length}`;
+      badge.textContent = `Page ${currentLogsPage} of ${totalPages}`;
+      prevBtn.disabled = currentLogsPage <= 1;
+      nextBtn.disabled = currentLogsPage >= totalPages;
+
+      box.innerHTML = pageItems.map(item => {
+        const tex = toTitleCase(item.texture || "Puree");
+        const comps = (item.components || []).map(formatComponentName);
+        return `
+          <div class="border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <button type="button" onclick="repeatMeal(${item.id})" class="text-left flex-1 group">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span class="font-semibold text-brand">${esc(item.meal_date)}</span>
+                <span>• ${esc(item.meal_time)}</span>
+                <span class="bg-brand-light text-brand px-2 py-0.5 rounded-full font-medium">${esc(tex)}</span>
+                <span class="bg-slate-100 px-2 py-0.5 rounded-full">${esc(item.portion)}</span>
+              </div>
+              <h3 class="font-semibold text-slate-800 group-hover:text-brand mt-1">${esc(item.menu_name)}</h3>
+              <p class="text-xs text-slate-600 mt-1">Components: ${comps.length ? esc(comps.join(", ")) : "None Selected"}</p>
+              <p class="text-xs mt-1 ${item.reaction === 'Safe' ? 'text-brand' : 'text-rose-600 font-semibold'}">
+                ${item.reaction === 'Safe' ? '' : '⚠ '}Reaction: ${esc(item.reaction)} ${item.notes ? '— ' + esc(item.notes) : ''}
+              </p>
+            </button>
+            <div class="flex items-center gap-3 self-end sm:self-start">
+              <button type="button" onclick="repeatMeal(${item.id})" class="text-xs font-medium text-brand hover:underline">
+                Repeat
+              </button>
+              <button type="button" onclick="openEditMealModal(${item.id})" class="text-xs font-medium text-amber-700 hover:underline">
+                Edit
+              </button>
+              <button type="button" onclick="deleteLog(${item.id})" class="text-xs text-rose-600 hover:underline">
+                Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeLogsPage(delta) {
+      currentLogsPage += delta;
+      renderLogsPage();
+    }
+
+    async function loadLogs(resetToFirstPage = false) {
+      const res = await api("/api/logs");
+      const rawLogs = await res.json();
+      allMealLogs = sortMealLogsDesc(rawLogs);
+      mealLogsLoaded = true;
+      if (resetToFirstPage) currentLogsPage = 1;
+      renderLogsPage();
+      renderComponentSearch();
+    }
+
+    async function loadFutureMenus() {
+      const res = await api("/api/future-menus");
+      const menus = await res.json();
+      allFutureMenus = menus;
+      const box = document.getElementById("futureMenusContainer");
+      if (!menus.length) {
+        box.innerHTML = `<p class="text-xs text-slate-400">No future menu ideas saved yet.</p>`;
+        return;
+      }
+      box.innerHTML = menus.map(m => {
+        const tex = toTitleCase(m.texture || "Mince");
+        const comps = (m.components || []).map(formatComponentName);
+        return `
+          <div class="border border-slate-200 rounded-lg p-2.5 text-xs flex items-start justify-between gap-2">
+            <button type="button" onclick="useFutureMenu(${m.id})" class="text-left flex-1 hover:text-brand">
+              <p class="font-semibold text-slate-800">${esc(m.menu_title)}</p>
+              <p class="text-slate-500 mt-0.5">${esc(tex)}${comps.length ? " • " + esc(comps.join(", ")) : ""}</p>
+            </button>
+            <button onclick="deleteFutureMenu(${m.id})" class="text-rose-500 hover:underline">Remove</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function useFutureMenu(menuId) {
+      const menu = allFutureMenus.find(x => x.id === menuId);
+      if (!menu) return;
+      const title = menu.menu_title;
+      document.getElementById("menuName").value = title;
+      document.getElementById("texture").value = toTitleCase(menu.texture || "Mince");
+      setSelectedComponents(menu.components || []);
+      document.getElementById("menuName").scrollIntoView({ behavior: "smooth", block: "center" });
+      showNotification(`Loaded future menu "${title}" into form.`, "success");
+    }
+
+    // One entry per component: the known ones, plus any found only in old meals.
+    function getComponentStats() {
+      const stats = new Map();
+      const entry = (name, group) => {
+        const key = name.toLowerCase();
+        if (!stats.has(key)) stats.set(key, { name, group, eaten: [], refused: 0 });
+        return stats.get(key);
+      };
+      getMergedComponentGroups().forEach(g => g.items.forEach(item => entry(item, g.group)));
+
+      // allMealLogs is newest first, so eaten[0] is the latest meal.
+      allMealLogs.forEach(log => {
+        new Set((log.components || []).map(formatComponentName)).forEach(name => {
+          const item = entry(name, "");
+          if (log.portion === "Refused (0%)") item.refused++;
+          else item.eaten.push(log);
+        });
+      });
+      return [...stats.values()];
+    }
+
+    function renderComponentResult(c) {
+      const times = c.eaten.length;
+      const reactions = c.eaten.filter(log => log.reaction !== "Safe");
+      const badge = times
+        ? `<span class="shrink-0 bg-brand-light text-brand px-2 py-0.5 rounded-full font-semibold">Given ${times} time${times === 1 ? "" : "s"}</span>`
+        : `<span class="shrink-0 bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-semibold">Not given yet</span>`;
+      const lines = [];
+      if (times) {
+        lines.push(`Last: ${esc(c.eaten[0].meal_date)}, ${esc(c.eaten[0].menu_name)}`);
+        if (times > 1) lines.push(`First: ${esc(c.eaten[times - 1].meal_date)}`);
+      }
+      if (c.refused) lines.push(`Refused ${c.refused} time${c.refused === 1 ? "" : "s"}`);
+      const warning = reactions.length
+        ? `<p class="text-rose-600 font-semibold">⚠ ${esc(reactions[0].reaction)} after a meal with this on ${esc(reactions[0].meal_date)}${reactions.length > 1 ? ` (${reactions.length} reactions in total)` : ""}</p>`
+        : "";
+      return `
+        <div class="border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+          <div class="flex items-start justify-between gap-2">
+            <p class="font-semibold text-slate-800 text-sm">${esc(c.name)}${c.group ? ` <span class="font-normal text-xs text-slate-500">${esc(c.group)}</span>` : ""}</p>
+            ${badge}
+          </div>
+          ${lines.map(line => `<p class="text-slate-600">${line}</p>`).join("")}
+          ${warning}
+        </div>
+      `;
+    }
+
+    function renderComponentSearch() {
+      const box = document.getElementById("compSearchResults");
+      const typed = document.getElementById("compSearch").value.trim();
+      const query = typed.toLowerCase();
+      // Never say "not given yet" before the meals have loaded.
+      if (!mealLogsLoaded) {
+        box.innerHTML = `<p class="text-xs text-slate-400">Loading meals...</p>`;
+        return;
+      }
+
+      const byMostGiven = (a, b) => b.eaten.length - a.eaten.length || a.name.localeCompare(b.name);
+      const all = getComponentStats();
+      if (!query) {
+        const top = all.filter(c => c.eaten.length).sort(byMostGiven).slice(0, 3);
+        box.innerHTML = top.length
+          ? `<p class="text-xs font-medium text-slate-500">Given most often</p>` + top.map(renderComponentResult).join("")
+          : `<p class="text-xs text-slate-400">Save a meal with components to see them here.</p>`;
+        return;
+      }
+
+      const startsWith = c => (c.name.toLowerCase().startsWith(query) ? 0 : 1);
+      const matches = all
+        .filter(c => c.name.toLowerCase().includes(query))
+        .sort((a, b) => startsWith(a) - startsWith(b) || byMostGiven(a, b));
+      box.innerHTML = matches.length
+        ? matches.map(renderComponentResult).join("")
+        : `<p class="text-xs text-slate-600">No component called "${esc(typed)}" in your list or your meals. Check the spelling, or it may be new.</p>`;
+    }
+
+    document.getElementById("compSearch").addEventListener("input", renderComponentSearch);
+
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await api("/api/profile", {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({
+          name: document.getElementById("profName").value,
+          birth_date: document.getElementById("profBirth").value,
+          weight_kg: document.getElementById("profWeight").value
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return showNotification(data.error || "Failed to save profile.", "error");
+      toggleProfileModal();
+      await loadProfile();
+      showNotification(data.message || "Baby profile saved.", "success");
+    });
+
+    document.getElementById("mealForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const components = getSelectedComponents();
+      const menuName = document.getElementById("menuName").value.trim();
+      const res = await api("/api/logs", {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({
+          meal_date: document.getElementById("mealDate").value,
+          meal_time: document.getElementById("mealTime").value,
+          menu_name: menuName,
+          texture: document.getElementById("texture").value,
+          portion: document.getElementById("portion").value,
+          components,
+          reaction: document.getElementById("reaction").value,
+          notes: document.getElementById("mealNotes").value
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return showNotification(data.error || "Failed to save meal.", "error");
+      document.getElementById("menuName").value = "";
+      document.getElementById("mealNotes").value = "";
+      setSelectedComponents([]);
+      await loadLogs(true);
+      showNotification(data.message || `Meal "${menuName}" saved.`, "success");
+    });
+
+    async function deleteLog(id) {
+      const res = await api(`/api/logs/${id}`, { method: "DELETE", headers: getHeaders() });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return showNotification(data.error || "Failed to delete log.", "error");
+      await loadLogs(false);
+      showNotification(data.message || "Meal log deleted.", "success");
+    }
+
+    document.getElementById("futureMenuForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("newFutureMenuInput").value.trim();
+      if (!title) return;
+      const res = await api("/api/future-menus", {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({
+          menu_title: title,
+          texture: document.getElementById("texture").value,
+          components: getSelectedComponents()
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return showNotification(data.error || "Failed to add future menu.", "error");
+      document.getElementById("newFutureMenuInput").value = "";
+      await loadFutureMenus();
+      showNotification(data.message || `Future menu "${title}" added.`, "success");
+    });
+
+    async function deleteFutureMenu(id) {
+      const res = await api(`/api/future-menus/${id}`, { method: "DELETE", headers: getHeaders() });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return showNotification(data.error || "Failed to remove future menu.", "error");
+      await loadFutureMenus();
+      showNotification(data.message || "Future menu removed.", "success");
+    }
+
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      const res = await api("/api/import", { method: "POST", headers: getHeaders(), body: await file.text() });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return showNotification(data.error || "Failed to import the backup.", "error");
+      await loadEverything();
+      showNotification(data.message, "success");
+    });
+
+    async function signOut() {
+      const res = await fetch("/api/logout", { method: "POST" });
+      if (!res.ok) return showNotification("Could not sign out. Please try again.", "error");
+      window.location.replace("/");
+    }
+
+    async function loadAccount() {
+      const res = await api("/api/me");
+      const { username } = await res.json();
+      document.getElementById("accountName").textContent = username;
+      document.getElementById("passwordUsername").value = username;
+    }
+
+    document.getElementById("passwordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const username = document.getElementById("passwordUsername").value;
+      const current = document.getElementById("currentPassword").value;
+      const next = document.getElementById("newPassword").value;
+      if (next.length < MIN_PASSWORD_LENGTH) {
+        return showNotification(`Use at least ${MIN_PASSWORD_LENGTH} characters for the new password.`, "error");
+      }
+      if (next !== document.getElementById("repeatPassword").value) {
+        return showNotification("The two new passwords don't match.", "error");
+      }
+
+      const button = document.getElementById("passwordBtn");
+      button.disabled = true;
+      try {
+        const res = await api("/api/password", {
+          method: "POST",
+          headers: getHeaders(),
+          body: JSON.stringify({
+            password_key: await derivePasswordKey(username, current),
+            new_password_key: await derivePasswordKey(username, next)
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return showNotification(data.error || "Failed to change the password.", "error");
+        form.reset();
+        document.getElementById("passwordUsername").value = username;
+        toggleProfileModal();
+        showNotification(data.message, "success");
+      } catch {
+        showNotification("Could not reach the server. Please try again.", "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    function loadEverything() {
+      return Promise.all([
+        loadCustomComponents(),
+        loadProfile(),
+        loadLogs(true),
+        loadFutureMenus()
+      ]);
+    }
+
+    renderComponentCheckboxes(false);
+    loadAccount();
+    loadEverything();
+  </script>
+</body>
+</html>

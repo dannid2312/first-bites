@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+
+# Personal data: databases and journal backups
+*.db
+*.sqlite*
+*backup*.json
